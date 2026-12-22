@@ -12,7 +12,6 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const PORT = process.env.PORT || 3000;
 const rooms = new Map();
-const QUESTION_COUNT = 15;
 const QUESTION_SECONDS = 25;
 
 const characters = [
@@ -26,47 +25,11 @@ const characters = [
   { id:"gollum", name:"Gollum", subtitle:"The resourceful survivor", traits:"Kurnazlık, uyum ve çelişkiler", description:"Zor koşullarda pratik çözümler bulabiliyor, fırsatları herkesten önce görebiliyorsun. İçinde farklı seslerin tartıştığı zamanlar olsa da hayatta kalma içgüdün kuvvetli." }
 ];
 
-const rawQuestions = [
-["Bir handa arkadaşlarınla otururken içeriye yabancı ve oldukça şüpheli biri giriyor. İlk tepkin ne olur?",["Kim olduğunu anlamaya çalışırım.","Arkadaşlarımın güvende olduğundan emin olurum.","Biraz gözlemler, eğlenceli bir şey çıkmasını beklerim.","Gidip doğrudan konuşurum."]],
-["Bir yolculukta grubun lideri ortadan kayboldu. Ne yaparsın?",["Kontrolü ele alıp grubu organize ederim.","Önce ne olduğunu anlamaya çalışırım.","Herkesin moralini yüksek tutarım.","Kendi yolumu bulup ilerlerim."]],
-["Sana çok değerli ve tehlikeli bir emanet verildi. Ne yaparsın?",["Görevimi sonuna kadar yerine getiririm.","Bu yükün neden bana verildiğini sorgularım.","Emaneti en güvenli yerde tutmanın yolunu ararım.","Bu kadar büyük sorumluluğu kabul etmeden önce pazarlık ederim."]],
-["Bir arkadaşın çok kötü bir karar vermek üzere.",["Açıkça karşı çıkarım.","Onu anlamaya çalışıp sakinleştiririm.","Kararını değiştiremiyorsam yanında olurum.","Biraz sert konuşmam gerekse de müdahale ederim."]],
-["Bir grupta genellikle hangi rolü üstlenirsin?",["Organizasyonu sağlayan kişi.","Her şeyi uzaktan gözlemleyen kişi.","Herkesin bir arada kalmasını sağlayan kişi.","Ortamın enerjisini yükselten kişi."]],
-["Moria'nın karanlık madenlerinde ilerliyorsunuz. Bir ses duyuluyor.",["Sesin kaynağını araştırırım.","Grubu savunma pozisyonuna geçiririm.","Sessizce başka bir çıkış ararım.","Önce herkesin sakin kalmasını sağlarım."]],
-["Yolda bir hazine buldunuz. Grup ikiye bölündü.",["Hazineyi bırakıp yolculuğa devam ederim.","Gerçekten ne kadar değerli olduğunu araştırırım.","Grubun kararına uyarım ama kendi payımı isterim.","Bu hazine başımıza iş açacaksa uzak dururum."]],
-["Bir günlüğüne Orta Dünya'da istediğin bir yere gidebileceksin.",["Rivendell'de bilgelerin sohbetlerine katılırım.","Rohan'ın uçsuz bucaksız ovalarında at sürerim.","Shire'da güzel bir yemek ve sakinlik isterim.","Bilinmeyen yerleri keşfederim."]],
-["Grubunuzun yiyecekleri tükenmek üzere.",["Bir çözüm bulmak için hemen harekete geçerim.","Herkesin yiyeceğini adil biçimde paylaştırırım.","Doğadan nasıl faydalanacağımızı araştırırım.","Bir şekilde hallederiz, biraz da şans lazım!"]],
-["Bir ormanda yolunuzu kaybettiniz.",["İzleri takip ederim.","Haritayı ve çevreyi dikkatlice incelerim.","Grubu bir arada tutarım.","Yeni bir rota deneyerek risk alırım."]],
-["Seni en çok ne motive eder?",["Bir şeyi başarmak ve kendimi kanıtlamak.","Sevdiklerimi korumak.","Bilmediğim şeyleri keşfetmek.","Doğru olanı yapmak."]],
-["En belirgin zaafın hangisine daha yakın?",["Bazen gereğinden fazla sorumluluk alırım.","Gururum yüzünden geri adım atamam.","Bir şeye fazla bağlanabilirim.","Her şeyi fazla düşünürüm."]],
-["Birisi sana haksızlık yaptı.",["Unutmam ama zamanı gelince konuşurum.","Doğrudan yüzleşirim.","Çok önemsemem, hayat devam ediyor.","Neden böyle davrandığını anlamaya çalışırım."]],
-["Arkadaş grubun seni en çok hangi konuda eleştirir?",["Fazla kontrolcü olabiliyorum.","Bazen fazla inatçıyım.","Kafam başka yerlerde olabiliyor.","Gereğinden fazla fedakârlık yapıyorum."]],
-["Sonunda her şey yoluna girdi. Savaşı kazandınız, görev tamamlandı. Şimdi ne yapmak istersin?",["Yeni bir maceraya atılmak.","Sevdiklerimle sakin bir hayat yaşamak.","Biraz dinlenmek ve olanları anlamlandırmak.","Başardığımız şeyin takdir edilmesini sağlamak."]]
-];
 
-// Each option gives two related archetypes points. The assignments are intentionally indirect.
-const affinity = [
- [["gandalf","legolas"],["aragorn","sam"],["gollum","legolas"],["boromir","aragorn"]],
- [["aragorn","boromir"],["gandalf","frodo"],["sam","gimli"],["legolas","gollum"]],
- [["frodo","sam"],["gandalf","frodo"],["aragorn","sam"],["gollum","boromir"]],
- [["boromir","gimli"],["gandalf","frodo"],["sam","frodo"],["aragorn","boromir"]],
- [["aragorn","gandalf"],["legolas","gandalf"],["sam","frodo"],["gimli","gollum"]],
- [["legolas","gandalf"],["aragorn","boromir"],["gollum","legolas"],["sam","frodo"]],
- [["frodo","sam"],["gandalf","legolas"],["gollum","boromir"],["gimli","aragorn"]],
- [["gandalf","frodo"],["aragorn","legolas"],["sam","gimli"],["legolas","gollum"]],
- [["aragorn","boromir"],["sam","frodo"],["legolas","gandalf"],["gimli","gollum"]],
- [["legolas","gandalf"],["gandalf","frodo"],["sam","aragorn"],["gollum","boromir"]],
- [["boromir","aragorn"],["sam","frodo"],["legolas","gandalf"],["frodo","gandalf"]],
- [["aragorn","sam"],["boromir","gimli"],["gollum","frodo"],["gandalf","legolas"]],
- [["boromir","gimli"],["aragorn","boromir"],["legolas","gollum"],["gandalf","frodo"]],
- [["aragorn","boromir"],["gimli","gollum"],["legolas","gandalf"],["sam","frodo"]],
- [["legolas","aragorn"],["sam","frodo"],["gandalf","frodo"],["boromir","aragorn"]]
-];
+const questionData = require("./public/questions.json");
+const questions = questionData.questions;
+const QUESTION_COUNT = questions.length;
 
-const questions = rawQuestions.map((q,i)=>({
-  id:i, prompt:q[0],
-  options:q[1].map((label,j)=>({id:String.fromCharCode(65+j),label,points:affinity[i][j]}))
-}));
 
 function pin() { let p; do { p=String(Math.floor(100000+Math.random()*900000)); } while(rooms.has(p)); return p; }
 function publicRoom(room) {
@@ -82,37 +45,46 @@ function publicRoom(room) {
 }
 function broadcast(room) { io.to(room.code).emit("room:update", publicRoom(room)); }
 function scoreRoom(room) {
-  const totals=Object.fromEntries(characters.map(c=>[c.id,0]));
-  for (const answer of room.answersByQuestion.values()) {
-    for (const [playerId,optionId] of answer.entries()) {
-      const q=questions.find(x=>x.id===answer.qid);
-      const option=q?.options.find(o=>o.id===optionId);
-      if(option) option.points.forEach((id,k)=>totals[id]+=k===0?2:1);
-    }
-  }
-  // Every player gets an independent scorecard.
-  const results=[...room.players.values()].map(p=>{
-    const s=Object.fromEntries(characters.map(c=>[c.id,0]));
-    for(let qi=0;qi<QUESTION_COUNT;qi++){
-      const ans=room.playerAnswers.get(p.id)?.[qi];
-      if(!ans) continue;
-      const opt=questions[qi].options.find(o=>o.id===ans);
-      if(opt) opt.points.forEach((id,k)=>s[id]+=k===0?2:1);
-    }
-    const ranked=characters.map(c=>({id:c.id,score:s[c.id]})).sort((a,b)=>b.score-a.score);
-    const top=ranked[0].score, tied=ranked.filter(x=>x.score===top);
-    // Deterministic tie-break: use the player's earliest answer affinity among tied characters.
-    let winner=tied[0];
-    if(tied.length>1){
-      outer: for(let qi=0;qi<QUESTION_COUNT;qi++){
-        const ans=room.playerAnswers.get(p.id)?.[qi]; if(!ans) continue;
-        const opt=questions[qi].options.find(o=>o.id===ans);
-        for(const cid of opt.points){ if(tied.some(t=>t.id===cid)){winner=tied.find(t=>t.id===cid);break outer;} }
+  const results = [...room.players.values()].map(p => {
+    const scores = Object.fromEntries(characters.map(c => [c.id, 0]));
+    for (let qi = 0; qi < QUESTION_COUNT; qi++) {
+      const answerId = room.playerAnswers.get(p.id)?.[qi];
+      if (!answerId) continue;
+      const option = questions[qi]?.options.find(o => o.id === answerId);
+      if (!option) continue;
+      for (const [characterId, points] of Object.entries(option.points || {})) {
+        if (Object.hasOwn(scores, characterId)) scores[characterId] += Number(points) || 0;
       }
     }
-    const character=characters.find(c=>c.id===winner.id);
-    return {id:p.id,name:p.name,characterId:character.id,characterName:character.name,subtitle:character.subtitle,traits:character.traits,description:character.description};
-  }).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+
+    const ranked = characters.map(c => ({ id: c.id, score: scores[c.id] }))
+      .sort((a, b) => b.score - a.score);
+    const topScore = ranked[0]?.score ?? 0;
+    const tied = ranked.filter(x => x.score === topScore);
+
+    // Eşitlik: oyuncunun en erken cevabında eşit karakterlerden hangisi
+    // pozitif puan aldıysa o kazanır. Hâlâ eşitse characters dizisi sırası.
+    let winner = tied[0];
+    if (tied.length > 1) {
+      outer: for (let qi = 0; qi < QUESTION_COUNT; qi++) {
+        const answerId = room.playerAnswers.get(p.id)?.[qi];
+        if (!answerId) continue;
+        const option = questions[qi]?.options.find(o => o.id === answerId);
+        for (const c of characters) {
+          if (tied.some(t => t.id === c.id) && (option?.points?.[c.id] || 0) > 0) {
+            winner = tied.find(t => t.id === c.id);
+            break outer;
+          }
+        }
+      }
+    }
+    const character = characters.find(c => c.id === winner.id);
+    return {
+      id: p.id, name: p.name, characterId: character.id,
+      characterName: character.name, subtitle: character.subtitle,
+      traits: character.traits, description: character.description
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name, "tr"));
   return results;
 }
 function isHost(room,socket,token){ return room && room.hostSocket===socket.id && room.hostToken===token; }
