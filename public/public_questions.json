@@ -1,0 +1,75 @@
+{
+  "questionCount": 2,
+  "characters": [
+    "aragorn",
+    "gandalf",
+    "legolas",
+    "gimli",
+    "frodo",
+    "sam",
+    "boromir",
+    "gollum"
+  ],
+  "questions": [
+    {
+      "id": 0,
+      "prompt": "Kriz anında ne yaparsın?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Liderliği alırım",
+          "points": {
+            "aragorn": 2,
+            "boromir": 1
+          }
+        },
+        {
+          "id": "B",
+          "label": "Önce düşünürüm",
+          "points": {
+            "gandalf": 2,
+            "frodo": 1
+          }
+        },
+        {
+          "id": "C",
+          "label": "Harekete geçerim",
+          "points": {
+            "legolas": 2,
+            "gimli": 1
+          }
+        },
+        {
+          "id": "D",
+          "label": "Ekibimi korurum",
+          "points": {
+            "aragorn": 1,
+            "sam": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Bir arkadaşın zor durumda. Ne yaparsın?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Hemen yardım ederim",
+          "points": {
+            "frodo": 1,
+            "sam": 2
+          }
+        },
+        {
+          "id": "B",
+          "label": "Önce durumu analiz ederim",
+          "points": {
+            "gandalf": 2,
+            "legolas": 1
+          }
+        }
+      ]
+    }
+  ]
+}
