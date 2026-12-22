@@ -72,7 +72,7 @@ function pin() { let p; do { p=String(Math.floor(100000+Math.random()*900000)); 
 function publicRoom(room) {
   return {
     code:room.code, phase:room.phase, players:[...room.players.values()].map(p=>({id:p.id,name:p.name,answered:room.answers.has(p.id)})),
-    questionIndex:room.questionIndex, question:room.phase==="question" ? questions[room.questionIndex] : null,
+    questionIndex:room.questionIndex, question:(room.phase==="question" || room.phase==="closed") ? questions[room.questionIndex] : null,
     deadline:room.deadline, seconds:QUESTION_SECONDS, answerCount:room.answers.size,
     totalQuestions:QUESTION_COUNT, revealIndex:room.revealIndex,
     revealedPlayer:room.phase==="reveal" ? room.finalResults[room.revealIndex] : null,
