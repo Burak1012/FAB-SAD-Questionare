@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>The Fellowship Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <header class="topbar"><div class="brand">✦ THE FELLOWSHIP QUIZ</div><div class="edition">MIDDLE-EARTH EDITION</div></header>
+  <main id="app"><section class="hero"><div class="ring">◉</div><p class="eyebrow">ONE FELLOWSHIP · FIFTEEN QUESTIONS · EIGHT DESTINIES</p><h1>The Fellowship<br><em>Quiz</em></h1><p class="intro">Orta Dünya'da hangi karakter olurdun?</p><div class="role-picker"><button class="primary" id="hostMode">Oyunu yönet</button><button class="secondary" id="joinMode">Oyuna katıl</button></div><p class="tiny">Bir kişinin sunucu ekranını projeksiyona vermesi yeterli.</p></section></main>
+  <div id="toast" class="toast"></div>
+  <script src="/socket.io/socket.io.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="/questions.js"></script><script src="/app.js"></script>
+</body></html>

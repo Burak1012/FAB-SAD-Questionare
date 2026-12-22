@@ -1,0 +1,2 @@
+
+window.FELLOWSHIP_QUESTION_COUNT = 15;
